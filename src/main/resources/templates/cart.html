@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your cart')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="wrap">
+        <h1 class="page-title" style="font-size:2.2rem">Your cart</h1>
+
+        <div class="empty" th:if="${items.isEmpty()}">
+            <h2>Your cart is empty</h2>
+            <p>Find something to read and add it here.</p>
+            <a class="btn" th:href="@{/}">Browse books</a>
+        </div>
+
+        <div class="with-summary" th:unless="${items.isEmpty()}">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>Book</th><th class="num">Price</th><th>Quantity</th><th class="num">Subtotal</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${items}">
+                        <td>
+                            <div class="mini-title">
+                                <div th:replace="~{fragments/layout :: cover(${item.book})}"></div>
+                                <span>
+                                    <a th:href="@{/books/{id}(id=${item.book.id})}" th:text="${item.book.title}"><strong>Title</strong></a>
+                                    <span class="muted" th:text="${item.book.author}">Author</span>
+                                </span>
+                            </div>
+                        </td>
+                        <td class="num" th:text="${@fmt.money(item.book.price)}">₹599</td>
+                        <td>
+                            <form th:action="@{/cart/update}" method="post">
+                                <input type="hidden" name="itemId" th:value="${item.id}">
+                                <input type="number" name="quantity" min="0" th:max="${item.book.stock}" th:value="${item.quantity}" th:attr="aria-label='Quantity for ' + ${item.book.title}">
+                                <button type="submit" class="btn btn-sm btn-outline">Update</button>
+                            </form>
+                        </td>
+                        <td class="num" th:text="${@fmt.money(item.subtotal)}">₹599</td>
+                        <td class="num">
+                            <form th:action="@{/cart/remove}" method="post">
+                                <input type="hidden" name="itemId" th:value="${item.id}">
+                                <button type="submit" class="link-btn">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <aside class="summary">
+                <h2>Order summary</h2>
+                <div class="line"><span>Items</span><span th:text="${items.size()}">2</span></div>
+                <div class="line grand"><span>Total</span><span th:text="${@fmt.money(total)}">₹1,198</span></div>
+                <a class="btn btn-block" th:href="@{/checkout}" style="margin-top:1rem">Go to checkout</a>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

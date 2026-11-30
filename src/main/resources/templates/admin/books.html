@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage books')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <nav th:replace="~{fragments/layout :: adminnav('books')}"></nav>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="wrap">
+        <div class="toolbar">
+            <h1>Books</h1>
+            <a class="btn" th:href="@{/admin/books/new}">Add book</a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Title</th><th>Author</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${books}">
+                    <td><span class="swatch" th:style="'--c:' + ${b.coverColor}"></span><span th:text="${b.title}">Title</span></td>
+                    <td th:text="${b.author}">Author</td>
+                    <td th:text="${b.category != null ? b.category.name : '-'}">Java</td>
+                    <td class="num" th:text="${@fmt.money(b.price)}">₹599</td>
+                    <td class="num" th:text="${b.stock}">10</td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="btn btn-sm btn-outline" th:href="@{/admin/books/{id}/edit(id=${b.id})}">Edit</a>
+                            <form th:action="@{/admin/books/{id}/delete(id=${b.id})}" method="post"
+                                  onsubmit="return confirm('Delete this book?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

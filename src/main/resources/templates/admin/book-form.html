@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <nav th:replace="~{fragments/layout :: adminnav('books')}"></nav>
+
+    <section class="narrow-wide">
+        <h1 style="font-size:2rem" th:text="${bookForm.id == null} ? 'Add a book' : 'Edit book'">Add a book</h1>
+
+        <form th:action="@{/admin/books}" th:object="${bookForm}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+
+            <div class="field">
+                <label for="title">Title</label>
+                <input id="title" type="text" th:field="*{title}">
+                <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</p>
+            </div>
+            <div class="field">
+                <label for="author">Author</label>
+                <input id="author" type="text" th:field="*{author}">
+                <p class="field-error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}">Error</p>
+            </div>
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea id="description" th:field="*{description}"></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</p>
+            </div>
+
+            <div class="two-col">
+                <div class="field">
+                    <label for="price">Price (₹)</label>
+                    <input id="price" type="number" step="0.01" min="0.01" th:field="*{price}">
+                    <p class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Error</p>
+                </div>
+                <div class="field">
+                    <label for="stock">Copies in stock</label>
+                    <input id="stock" type="number" min="0" th:field="*{stock}">
+                    <p class="field-error" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}">Error</p>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="field">
+                    <label for="categoryId">Category</label>
+                    <select id="categoryId" th:field="*{categoryId}">
+                        <option value="">Choose a category</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Java</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">Error</p>
+                </div>
+                <div class="field">
+                    <label for="coverColor">Cover colour</label>
+                    <input id="coverColor" type="color" th:field="*{coverColor}">
+                    <p class="field-error" th:if="${#fields.hasErrors('coverColor')}" th:errors="*{coverColor}">Error</p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">Save book</button>
+                <a th:href="@{/admin/books}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

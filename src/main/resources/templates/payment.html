@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payment')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <section class="narrow-wide">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <p class="flash flash-test" role="note">This is a test payment page. No real money is charged.</p>
+
+        <h1 style="font-size:2.2rem; margin-top:1.5rem">
+            Pay <span th:text="${@fmt.money(order.total)}">₹1,198</span>
+        </h1>
+        <p class="muted" th:text="'Order #' + ${order.id}">Order #1</p>
+
+        <div class="summary" style="position:static; margin-bottom:1.5rem">
+            <div class="line" th:each="line : ${order.items}">
+                <span th:text="${line.quantity} + ' × ' + ${line.bookTitle}">1 × Effective Java</span>
+                <span th:text="${@fmt.money(line.subtotal)}">₹599</span>
+            </div>
+            <div class="line grand"><span>Total</span><span th:text="${@fmt.money(order.total)}">₹599</span></div>
+        </div>
+
+        <form th:action="@{/payment/{id}/pay(id=${order.id})}" method="post">
+            <div class="field">
+                <label for="channel">Pay using</label>
+                <select id="channel" name="channel">
+                    <option th:each="c : ${channels}" th:value="${c}" th:text="${c}">UPI</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn">Pay now</button>
+                <a th:href="@{/orders/{id}(id=${order.id})}">Pay later from my orders</a>
+            </div>
+        </form>
+
+        <form th:action="@{/payment/{id}/fail(id=${order.id})}" method="post" style="margin-top:1.25rem">
+            <button type="submit" class="link-btn muted">Simulate a failed payment</button>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

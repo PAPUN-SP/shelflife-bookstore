@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | ShelfLife'">ShelfLife</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- Site header -->
+<header th:fragment="header" class="site-header">
+    <div class="wrap bar">
+        <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">S</span>ShelfLife</a>
+
+        <form class="search" th:action="@{/}" method="get" role="search">
+            <input type="search" name="q" th:value="${q}" placeholder="Search by title or author" aria-label="Search books">
+            <button type="submit" class="btn btn-sm">Search</button>
+        </form>
+
+        <nav class="nav" aria-label="Main">
+            <a th:href="@{/}">Books</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/orders}">My orders</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+            <a th:href="@{/cart}" class="cart-link">Cart
+                <span class="badge" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span>
+            </a>
+            <th:block sec:authorize="isAuthenticated()">
+                <details class="user-menu">
+                    <summary aria-label="Account menu"><span class="avatar" th:text="${initials}">SD</span></summary>
+                    <div class="menu">
+                        <p class="menu-name" th:text="${currentUser != null ? currentUser.fullName : ''}">Reader</p>
+                        <p class="menu-email" th:text="${currentUser != null ? currentUser.email : ''}">reader@example.com</p>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit" class="menu-btn">Log out</button>
+                        </form>
+                    </div>
+                </details>
+            </th:block>
+            <th:block sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}">Log in</a>
+                <a th:href="@{/register}" class="btn btn-sm">Sign up</a>
+            </th:block>
+        </nav>
+    </div>
+</header>
+
+<!-- Success / error messages passed through redirects -->
+<div th:fragment="flash" class="wrap">
+    <p class="flash flash-ok" role="status" th:if="${success}" th:text="${success}">Saved.</p>
+    <p class="flash flash-bad" role="alert" th:if="${error}" th:text="${error}">Something went wrong.</p>
+</div>
+
+<!-- Book cover drawn in CSS, coloured per book -->
+<div th:fragment="cover(book)" class="cover" th:style="'--c:' + ${book.coverColor}">
+    <div class="cover-body">
+        <span class="cover-title" th:text="${book.title}">Book title</span>
+        <span class="cover-author" th:text="${book.author}">Author</span>
+    </div>
+</div>
+
+<!-- Admin sub navigation -->
+<nav th:fragment="adminnav(active)" class="wrap subnav" aria-label="Admin">
+    <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'on'">Dashboard</a>
+    <a th:href="@{/admin/books}" th:classappend="${active == 'books'} ? 'on'">Books</a>
+    <a th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'on'">Orders</a>
+    <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'on'">Users</a>
+</nav>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="wrap">
+        <span>ShelfLife, an online book store built with Spring Boot.</span>
+        <span>Pay online or on delivery.</span>
+    </div>
+    <script>
+        (function () {
+            var menu = document.querySelector('.user-menu');
+            if (!menu) return;
+            document.addEventListener('click', function (e) { if (!menu.contains(e.target)) menu.removeAttribute('open'); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.removeAttribute('open'); });
+        })();
+    </script>
+</footer>
+
+</body>
+</html>

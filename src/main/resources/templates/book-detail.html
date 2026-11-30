@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${book.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <p class="wrap crumb"><a th:href="@{/}">All books</a>
+        <span th:if="${book.category != null}"> / <a th:href="@{/(category=${book.category.id})}" th:text="${book.category.name}">Java</a></span>
+    </p>
+
+    <section class="wrap detail">
+        <div th:replace="~{fragments/layout :: cover(${book})}"></div>
+
+        <div>
+            <h1 th:text="${book.title}">Effective Java</h1>
+            <p class="muted" th:text="'by ' + ${book.author}">by Joshua Bloch</p>
+            <p class="price" th:text="${@fmt.money(book.price)}">₹599</p>
+            <p th:if="${book.description != null and !book.description.isBlank()}" th:text="${book.description}" style="max-width: 38rem">Description</p>
+
+            <p>
+                <span class="stock-out" th:if="${book.stock == 0}">Out of stock</span>
+                <span class="stock-low" th:if="${book.stock > 0 and book.stock <= 5}" th:text="|Only ${book.stock} left|">Only 3 left</span>
+                <span class="stock-ok" th:if="${book.stock > 5}">In stock</span>
+            </p>
+
+            <form th:if="${book.stock > 0}" th:action="@{/cart/add}" method="post" class="qty-row">
+                <input type="hidden" name="bookId" th:value="${book.id}">
+                <label for="quantity" class="muted" style="margin:0">Quantity</label>
+                <input id="quantity" type="number" name="quantity" min="1" th:max="${book.stock}" value="1">
+                <button type="submit" class="btn">Add to cart</button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

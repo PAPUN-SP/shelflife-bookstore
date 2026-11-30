@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My orders')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="wrap">
+        <h1 class="page-title" style="font-size:2.2rem">My orders</h1>
+
+        <div class="empty" th:if="${orders.isEmpty()}">
+            <h2>No orders yet</h2>
+            <p>Orders you place will show up here.</p>
+            <a class="btn" th:href="@{/}">Browse books</a>
+        </div>
+
+        <div class="table-wrap" th:unless="${orders.isEmpty()}">
+            <table>
+                <thead><tr><th>Order</th><th>Placed on</th><th>Status</th><th>Payment</th><th class="num">Total</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td th:text="'#' + ${o.id}">#1</td>
+                    <td th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2026</td>
+                    <td><span class="pill" th:classappend="'status-' + ${#strings.toLowerCase(o.status)}" th:text="${o.status}">PLACED</span></td>
+                    <td><span class="pill" th:classappend="${o.paymentCss}" th:text="${o.paymentLabel}">Pay on delivery</span></td>
+                    <td class="num" th:text="${@fmt.money(o.total)}">₹599</td>
+                    <td class="num"><a th:href="@{/orders/{id}(id=${o.id})}">View</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

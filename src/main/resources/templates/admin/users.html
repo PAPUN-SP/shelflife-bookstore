@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage users')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <nav th:replace="~{fragments/layout :: adminnav('users')}"></nav>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="wrap">
+        <div class="toolbar"><h1>Users</h1></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.fullName}">Name</td>
+                    <td th:text="${u.email}">email@example.com</td>
+                    <td th:text="${u.role}">USER</td>
+                    <td th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                    <td><span class="pill" th:classappend="${u.enabled} ? 'pill-on' : 'pill-off'" th:text="${u.enabled} ? 'Active' : 'Disabled'">Active</span></td>
+                    <td class="num">
+                        <form th:if="${u.email != #authentication.name}" th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post">
+                            <button type="submit" class="btn btn-sm" th:classappend="${u.enabled} ? 'btn-danger' : 'btn-outline'" th:text="${u.enabled} ? 'Disable' : 'Enable'">Disable</button>
+                        </form>
+                        <span class="muted" th:if="${u.email == #authentication.name}">You</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

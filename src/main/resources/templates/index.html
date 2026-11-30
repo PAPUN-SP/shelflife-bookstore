@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Browse books')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <!-- Hero: only on the unfiltered first page -->
+    <section class="hero" th:if="${showHero}">
+        <div class="wrap hero-grid">
+            <div>
+                <h1>Books for people who build software.</h1>
+                <p class="lead">Java, Spring, databases and the craft around them. Pick a title, add it to your cart and check out in a minute.</p>
+                <a href="#catalogue" class="btn">Browse all books</a>
+            </div>
+            <div class="fan" aria-hidden="true">
+                <th:block th:each="b : ${featured}">
+                    <div th:replace="~{fragments/layout :: cover(${b})}"></div>
+                </th:block>
+            </div>
+        </div>
+    </section>
+
+    <section id="catalogue" class="wrap section">
+        <div class="section-head">
+            <h2 th:text="${q != '' ? 'Results for “' + q + '”' : 'All books'}">All books</h2>
+            <span class="count" th:text="${books.totalElements} + (${books.totalElements == 1} ? ' book' : ' books')">12 books</span>
+        </div>
+
+        <div class="chips" aria-label="Categories">
+            <a class="chip" th:href="@{/}" th:classappend="${category == null} ? 'active'">All</a>
+            <a class="chip" th:each="c : ${categories}"
+               th:href="@{/(category=${c.id})}"
+               th:classappend="${category != null and category == c.id} ? 'active'"
+               th:text="${c.name}">Java</a>
+        </div>
+
+        <div class="grid" th:if="${!books.isEmpty()}">
+            <article class="book" th:each="b : ${books.content}">
+                <a class="cover-link" th:href="@{/books/{id}(id=${b.id})}" th:attr="aria-label=${'View ' + b.title}">
+                    <div th:replace="~{fragments/layout :: cover(${b})}"></div>
+                </a>
+                <h3><a th:href="@{/books/{id}(id=${b.id})}" th:text="${b.title}">Title</a></h3>
+                <p class="author" th:text="${b.author}">Author</p>
+                <div class="buy">
+                    <span class="price" th:text="${@fmt.money(b.price)}">₹499</span>
+                    <form th:if="${b.stock > 0}" th:action="@{/cart/add}" method="post">
+                        <input type="hidden" name="bookId" th:value="${b.id}">
+                        <button type="submit" class="btn btn-sm">Add to cart</button>
+                    </form>
+                    <span class="oos" th:unless="${b.stock > 0}">Out of stock</span>
+                </div>
+            </article>
+        </div>
+
+        <div class="empty" th:if="${books.isEmpty()}">
+            <h2>No books found</h2>
+            <p>Try a different title or author, or clear the filters.</p>
+            <a class="btn btn-outline" th:href="@{/}">Show all books</a>
+        </div>
+
+        <nav class="pager" th:if="${books.totalPages > 1}" aria-label="Pages">
+            <a th:if="${books.hasPrevious()}" th:href="@{|/?${filterQuery}page=${books.number - 1}|}">Previous</a>
+            <span th:text="|Page ${books.number + 1} of ${books.totalPages}|">Page 1 of 2</span>
+            <a th:if="${books.hasNext()}" th:href="@{|/?${filterQuery}page=${books.number + 1}|}">Next</a>
+        </nav>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

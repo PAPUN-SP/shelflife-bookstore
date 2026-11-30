@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Something went wrong')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <section class="narrow-wide empty">
+        <h1 th:text="${status == 404} ? 'We can’t find that page' : (${status == 403} ? 'You don’t have access to this page' : 'Something went wrong')">Something went wrong</h1>
+        <p th:text="${status == 404} ? 'The book or page may have been removed.' : (${status == 403} ? 'Log in with an account that has permission, then try again.' : 'Please try again in a moment.')">Please try again.</p>
+        <a class="btn" th:href="@{/}">Back to books</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

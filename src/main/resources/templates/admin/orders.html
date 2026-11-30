@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage orders')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <nav th:replace="~{fragments/layout :: adminnav('orders')}"></nav>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="wrap">
+        <div class="toolbar"><h1>Orders</h1></div>
+
+        <p class="muted" th:if="${orders.isEmpty()}" style="margin-top:1.5rem">No orders yet.</p>
+
+        <div class="table-wrap" th:unless="${orders.isEmpty()}">
+            <table>
+                <thead>
+                <tr><th>Order</th><th>Customer</th><th>Placed on</th><th>Items</th><th class="num">Total</th><th>Payment</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td th:text="'#' + ${o.id}">#1</td>
+                    <td>
+                        <span th:text="${o.user.fullName}">Reader</span><br>
+                        <span class="muted" th:text="${o.user.email}">reader@example.com</span>
+                    </td>
+                    <td th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2026</td>
+                    <td>
+                        <span th:each="line, s : ${o.items}" th:text="${line.quantity} + ' × ' + ${line.bookTitle} + (${s.last} ? '' : ', ')">1 × Title</span>
+                    </td>
+                    <td class="num" th:text="${@fmt.money(o.total)}">₹599</td>
+                    <td>
+                        <span class="pill" th:classappend="${o.paymentCss}" th:text="${o.paymentLabel}">Pay on delivery</span><br>
+                        <span class="muted" th:text="${o.paymentMethodLabel}">Cash on delivery</span>
+                    </td>
+                    <td>
+                        <span class="pill status-cancelled" th:if="${o.status.name() == 'CANCELLED'}">CANCELLED</span>
+                        <form th:unless="${o.status.name() == 'CANCELLED'}" th:action="@{/admin/orders/{id}/status(id=${o.id})}" method="post">
+                            <select name="status" th:attr="aria-label='Status for order ' + ${o.id}">
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == o.status}">PLACED</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

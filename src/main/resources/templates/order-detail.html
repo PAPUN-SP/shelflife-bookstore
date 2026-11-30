@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order details')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="wrap">
+        <p class="crumb"><a th:href="@{/orders}">My orders</a></p>
+        <h1 style="font-size:2.2rem; margin-top:.5rem">
+            Order <span th:text="'#' + ${order.id}">#1</span>
+            <span class="pill" th:classappend="'status-' + ${#strings.toLowerCase(order.status)}" th:text="${order.status}" style="vertical-align:middle">PLACED</span>
+        </h1>
+        <p class="muted" th:text="'Placed on ' + ${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">Placed on</p>
+
+        <div class="with-summary">
+            <div class="table-wrap" style="margin-top:0">
+                <table>
+                    <thead><tr><th>Book</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Subtotal</th></tr></thead>
+                    <tbody>
+                    <tr th:each="line : ${order.items}">
+                        <td th:text="${line.bookTitle}">Title</td>
+                        <td class="num" th:text="${@fmt.money(line.unitPrice)}">₹599</td>
+                        <td class="num" th:text="${line.quantity}">1</td>
+                        <td class="num" th:text="${@fmt.money(line.subtotal)}">₹599</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <aside class="summary">
+                <h2>Delivery</h2>
+                <p style="white-space:pre-line" th:text="${order.shippingAddress}">Address</p>
+                <div class="line grand"><span>Total</span><span th:text="${@fmt.money(order.total)}">₹599</span></div>
+                <div class="line"><span>Payment</span><span class="pill" th:classappend="${order.paymentCss}" th:text="${order.paymentLabel}">Pay on delivery</span></div>
+                <p class="muted" style="margin:.2rem 0 0" th:text="${order.paymentMethodLabel}">Cash on delivery</p>
+                <p class="muted" style="margin:.2rem 0 0" th:if="${order.paymentReference != null}" th:text="'Reference: ' + ${order.paymentReference}">Reference</p>
+                <a th:if="${order.awaitingOnlinePayment}" th:href="@{/payment/{id}(id=${order.id})}" class="btn btn-block" style="margin-top:1rem">Pay now</a>
+
+                <form th:if="${order.status.name() == 'PLACED'}" th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post" style="margin-top:1.2rem"
+                      onsubmit="return confirm('Cancel this order?');">
+                    <button type="submit" class="btn btn-danger btn-block">Cancel order</button>
+                </form>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

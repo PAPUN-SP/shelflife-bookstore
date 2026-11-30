@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <nav th:replace="~{fragments/layout :: adminnav('dashboard')}"></nav>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="wrap">
+        <dl class="stats">
+            <div class="stat accent"><dt>Revenue (excluding cancelled)</dt><dd th:text="${@fmt.money(revenue)}">₹0</dd></div>
+            <div class="stat"><dt>Orders</dt><dd th:text="${orderCount}">0</dd></div>
+            <div class="stat"><dt>Books</dt><dd th:text="${bookCount}">0</dd></div>
+            <div class="stat"><dt>Users</dt><dd th:text="${userCount}">0</dd></div>
+        </dl>
+
+        <div class="split" style="margin-top:2.5rem">
+            <section>
+                <h2>Low stock</h2>
+                <p class="muted" th:if="${lowStock.isEmpty()}">Every book has more than 5 copies.</p>
+                <div class="table-wrap" th:unless="${lowStock.isEmpty()}">
+                    <table>
+                        <thead><tr><th>Book</th><th class="num">Left</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="b : ${lowStock}">
+                            <td th:text="${b.title}">Title</td>
+                            <td class="num"><span class="pill" th:classappend="${b.stock == 0} ? 'pill-off' : 'status-placed'" th:text="${b.stock == 0} ? 'Out' : ${b.stock}">3</span></td>
+                            <td class="num"><a th:href="@{/admin/books/{id}/edit(id=${b.id})}">Restock</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section>
+                <h2>Recent orders</h2>
+                <p class="muted" th:if="${recentOrders.isEmpty()}">No orders yet.</p>
+                <div class="table-wrap" th:unless="${recentOrders.isEmpty()}">
+                    <table>
+                        <thead><tr><th>Order</th><th>Status</th><th class="num">Total</th></tr></thead>
+                        <tbody>
+                        <tr th:each="o : ${recentOrders}">
+                            <td th:text="'#' + ${o.id}">#1</td>
+                            <td><span class="pill" th:classappend="'status-' + ${#strings.toLowerCase(o.status)}" th:text="${o.status}">PLACED</span></td>
+                            <td class="num" th:text="${@fmt.money(o.total)}">₹599</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p><a th:href="@{/admin/orders}">All orders</a></p>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
